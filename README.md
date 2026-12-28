@@ -5,6 +5,7 @@
 用食指指尖驱动水墨蜻蜓，在宣纸荷塘里**悬停催花、捏合点水、避蜂护露**的体感小游戏。原创玩法，不复刻“手势贪吃鱼 / 贪吃蛇”。
 
 - 作者：何瑞（奶蛙队 · 成都理工大学人工智能实训）
+- 在线体验（Bolt 发布）：<https://r-lap-mohe-jinghong-56zk.bolt.host>
 - 技术：原生 HTML / CSS / JavaScript（ES Modules）+ MediaPipe Hand Landmarker + Canvas 2D + Web Audio
 - 纯静态站点：没有后端、没有数据库、没有构建依赖、运行时不访问外网
 - 模型、WASM 与字体都在 `vendor/` 目录中，随仓库一起部署
@@ -13,6 +14,7 @@
 
 这个仓库是专门为 **Bolt.new 导入 → Netlify 部署** 准备的自包含版本：
 
+- **当前状态**：本仓库已导入 Bolt 并发布到 <https://r-lap-mohe-jinghong-56zk.bolt.host>（Bolt 自带托管；Deploy 按钮若提供 Netlify 选项，本仓库同样支持）。
 - **零依赖**：`package.json` 没有第三方包，不需要 `npm install`，不会出现 Bolt 里装包失败的问题。
 - `npm run dev`：运行自带的 `server.mjs`（Node 原生 HTTP 服务，默认 `http://localhost:5173/`），Bolt 打开仓库后可以直接预览。
 - `npm run build`：运行 `scripts/build.mjs`，把 `index.html`、`css/`、`js/`、`vendor/`、`request.txt` 原样复制到 `dist/`。
