@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#efe6d4" />
+    <meta name="description" content="墨荷·惊鸿——用食指牵引水墨蜻蜓，在荷塘中悬停催花、捏合点水、避蜂护露的指尖体感小游戏。" />
+    <title>墨荷·惊鸿 —— 指尖手势水墨小游戏</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23b23a2a'/%3E%3Ctext x='32' y='48' font-size='46' text-anchor='middle' fill='%23fbf1dd' font-family='KaiTi,serif'%3E%E8%8D%B7%3C/text%3E%3C/svg%3E" />
+    <link rel="preload" href="vendor/fonts/MaShanZheng-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- ============================ 开始页 ============================ -->
+      <section id="cover-screen" class="screen cover-screen" aria-label="开始页">
+        <canvas id="cover-canvas" class="cover-canvas" aria-hidden="true"></canvas>
+        <div class="paper-grain" aria-hidden="true"></div>
+
+        <div class="cover-top">
+          <div class="brand-line"><span class="brand-dot"></span>成都理工大学 · 人工智能实训</div>
+          <div class="team-line">奶蛙队 · 何瑞 作品</div>
+        </div>
+
+        <main class="cover-main">
+          <div class="cover-kicker"><span>指尖体感 · 水墨小品</span></div>
+          <h1 class="cover-title" aria-label="墨荷惊鸿">
+            <span class="title-row">
+              <span>墨</span><span>荷</span>
+              <span class="seal-inline">指尖拂荷</span>
+            </span>
+            <span class="title-row title-row-sub">
+              <span class="brush-line" aria-hidden="true"></span>
+              <span>惊</span><span>鸿</span>
+              <span class="title-seal">何瑞<small>手作</small></span>
+            </span>
+          </h1>
+          <p class="cover-verse">指尖拂过处，一池墨荷次第开。</p>
+
+          <div class="cover-rules" aria-label="玩法说明">
+            <div class="rule"><b>引</b><span>抬起食指，引水墨蜻蜓滑过荷塘</span></div>
+            <div class="rule"><b>催</b><span>在花苞上悬停片刻，待其蓄势绽放</span></div>
+            <div class="rule"><b>点</b><span>拇指与食指轻捏，点水催开四周花苞</span></div>
+            <div class="rule"><b>避</b><span>六十秒内避开墨蜂，护住三滴清露</span></div>
+          </div>
+
+          <div class="cover-scoreline">
+            <div class="best"><span class="best-label">本机最高</span><strong id="cover-best">0</strong><span>墨分</span></div>
+            <div class="scoring-note">悬停催花 +10 起 · 六秒连击每层 +2 · 点水冷却 6 秒</div>
+          </div>
+
+          <div class="cover-actions">
+            <button id="start-btn" class="btn btn-primary" type="button" disabled>
+              <span class="btn-seal">始</span><span id="start-label" class="btn-text">研墨中…</span>
+            </button>
+            <button id="boot-retry-btn" class="btn btn-ghost hidden" type="button">重新加载</button>
+            <button id="cover-sound-btn" class="icon-btn" type="button" aria-label="音效开关" aria-pressed="true" title="音效开关">音</button>
+          </div>
+
+          <div id="boot-progress" class="boot-progress" role="status" aria-live="polite">
+            <div class="boot-track"><div id="boot-fill" class="boot-fill"></div></div>
+            <div class="boot-meta"><span id="boot-text">研墨 · 准备中</span><span id="boot-percent">0%</span></div>
+          </div>
+
+          <div id="start-error" class="notice notice-error hidden" role="alert">
+            <div class="notice-title">未能取景</div>
+            <p id="start-error-text"></p>
+            <button id="retry-camera-btn" class="btn btn-small" type="button">重新授权</button>
+          </div>
+        </main>
+
+        <footer class="cover-foot">
+          <span>操作提示：食指入画 · 捏合点水 · 请让手掌处于摄像头取景框内</span>
+          <span class="foot-sep">·</span>
+          <span>画面与模型均在本机运行，摄像头影像不会上传</span>
+        </footer>
+      </section>
+
+      <!-- ============================ 游戏页 ============================ -->
+      <section id="game-screen" class="screen game-screen hidden" aria-label="游戏页">
+        <canvas id="game-canvas" class="game-canvas" aria-hidden="true"></canvas>
+        <div class="paper-grain strong" aria-hidden="true"></div>
+
+        <header class="hud">
+          <div class="hud-brand">
+            <span class="hud-seal">荷</span>
+            <div class="hud-brand-text"><strong>墨荷·惊鸿</strong><small>指尖拂荷，一池花开</small></div>
+          </div>
+
+          <div class="hud-center">
+            <div class="stat score-stat"><span class="stat-label">墨分</span><strong id="hud-score">0</strong></div>
+            <div class="stat combo-stat" id="combo-stat">
+              <span class="stat-label">连击</span><strong id="hud-combo">×0</strong><span id="combo-timer" class="combo-timer"></span>
+            </div>
+            <div class="stat time-stat" id="time-stat">
+              <div class="time-head"><span class="stat-label">余时</span><strong><span id="hud-time">60</span><small>秒</small></strong></div>
+              <div class="time-track"><div id="hud-time-fill" class="time-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="dew-box" title="清露：被墨蜂触碰会损失一滴">
+              <span class="stat-label">清露</span>
+              <div id="hud-dew" class="dew-drops" aria-label="剩余清露 3 滴"></div>
+            </div>
+            <div id="skill-gauge" class="skill-gauge ready" title="拇指与食指轻捏触发点水">
+              <div class="skill-ring"></div>
+              <div class="skill-core"><span class="skill-name">点水</span><small id="skill-state">可点</small></div>
+            </div>
+            <div class="hud-buttons">
+              <button id="game-sound-btn" class="icon-btn icon-btn-ink" type="button" aria-label="音效开关" aria-pressed="true" title="音效开关">音</button>
+              <button id="fullscreen-btn" class="icon-btn icon-btn-ink" type="button" aria-label="全屏切换" title="全屏切换">全</button>
+              <button id="pause-btn" class="icon-btn icon-btn-ink" type="button" aria-label="暂停游戏" title="暂停游戏 (空格)">停</button>
+            </div>
+          </div>
+        </header>
+
+        <aside id="camera-panel" class="camera-panel" aria-label="摄像头预览">
+          <div class="camera-inner">
+            <video id="camera-video" playsinline muted autoplay></video>
+            <canvas id="hand-overlay"></canvas>
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <div id="hand-chip" class="hand-chip"><i></i><span id="hand-chip-text">寻手中</span></div>
+            <div class="camera-caption"><span>镜中影</span><small>食指为引 · 捏合点水</small></div>
+          </div>
+        </aside>
+
+        <div class="game-hint" aria-hidden="true">
+          <span><b>引</b> 移动食指</span><span class="hint-sep">/</span>
+          <span><b>催</b> 悬停花苞</span><span class="hint-sep">/</span>
+          <span><b>点</b> 捏合点水</span>
+        </div>
+
+        <!-- 入画 / 离画引导 -->
+        <div id="overlay-guide" class="overlay guide hidden" role="status" aria-live="polite">
+          <div class="guide-scroll">
+            <div class="guide-seal">入画</div>
+            <h2 id="guide-title">请将手掌伸入镜头</h2>
+            <p id="guide-text">让整只手掌出现在左侧取景框中，食指指尖便是蜻蜓的方向。</p>
+            <div class="guide-hand" aria-hidden="true"><span></span></div>
+          </div>
+        </div>
+
+        <!-- 倒计时 -->
+        <div id="overlay-countdown" class="overlay countdown hidden" aria-live="assertive">
+          <div id="countdown-num" class="countdown-num">三</div>
+          <div id="countdown-label" class="countdown-label">凝神 · 食指入画</div>
+        </div>
+
+        <!-- 暂停 -->
+        <div id="overlay-pause" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <div class="modal-card">
+            <div class="modal-seal">暂歇</div>
+            <h2 id="pause-title">且停一停</h2>
+            <p id="pause-reason">倒计时、花苞与墨蜂都已停驻。</p>
+            <div class="modal-stats"><span>当前墨分 <b id="pause-score">0</b></span><span>余时 <b id="pause-time">60</b> 秒</span></div>
+            <div class="modal-actions">
+              <button id="resume-btn" class="btn btn-small btn-primary" type="button">继续</button>
+              <button id="restart-btn" class="btn btn-small" type="button">重新开始</button>
+              <button id="quit-btn" class="btn btn-ghost btn-small" type="button">收卷结算</button>
+              <button id="pause-home-btn" class="btn btn-ghost btn-small" type="button">返回首页</button>
+            </div>
+            <p class="modal-tip">按空格键可快速暂停 / 继续</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ 结算页 ============================ -->
+      <section id="result-screen" class="screen result-screen hidden" aria-label="结算页">
+        <canvas id="result-canvas" class="result-canvas" aria-hidden="true"></canvas>
+        <div class="paper-grain strong" aria-hidden="true"></div>
+
+        <div class="result-scroll">
+          <div class="result-head">
+            <span class="result-kicker">本轮收卷</span>
+            <h2 id="result-reason" class="result-reason">时辰已到</h2>
+            <p id="result-sub" class="result-sub">一池花开</p>
+          </div>
+
+          <div class="result-main">
+            <div class="result-score-block">
+              <span class="result-score-label">墨分</span>
+              <div class="result-score-line"><strong id="result-score">0</strong><span>分</span></div>
+              <div id="result-best" class="result-best">本机最高 0 分</div>
+            </div>
+            <div class="result-rank">
+              <div id="result-seal" class="rank-seal"><span id="result-rank">初染</span></div>
+              <p id="result-verse" class="result-verse">墨未浓时花已醒，再来一局写清风。</p>
+            </div>
+          </div>
+
+          <div class="result-stats">
+            <div class="result-stat"><span>催开荷花</span><strong id="result-bloomed">0</strong><small>朵</small></div>
+            <div class="result-stat"><span>最高连击</span><strong id="result-combo">0</strong><small>连</small></div>
+            <div class="result-stat"><span>点水次数</span><strong id="result-skills">0</strong><small>次</small></div>
+            <div class="result-stat"><span>剩余清露</span><strong id="result-dew">0</strong><small>滴</small></div>
+          </div>
+
+          <div class="result-actions">
+            <button id="again-btn" class="btn btn-primary" type="button">
+              <span class="btn-seal">再</span><span class="btn-text">再开一局</span>
+            </button>
+            <button id="home-btn" class="btn btn-ghost" type="button">返回首页</button>
+          </div>
+          <p id="result-note" class="result-note">摄像头将直接复用，无需再次授权。</p>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
